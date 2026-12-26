@@ -1,297 +1,677 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Lexicon Lab — говори по-английски по-настоящему</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lexicon Lab — говори по-английски по-настоящему</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('lexiconlab_theme_v1');
+        if (t === 'light') document.documentElement.dataset.theme = 'light';
+      } catch (e) { }
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
-<header class="topbar">
-  <div class="brand">
-    <span class="brand__mark">§</span>
-    <span class="brand__name">Lexicon <em>Lab</em></span>
-  </div>
-  <div class="topbar__stats">
-    <div class="stat" title="Дней подряд">
-      <span class="stat__icon">🔥</span>
-      <span class="stat__value" id="streakValue">0</span>
+  <canvas id="dust-canvas" aria-hidden="true"></canvas>
+  <canvas id="celebrate-canvas" aria-hidden="true"></canvas>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand__mark">§</span>
+      <span class="brand__name">Lexicon <em>Lab</em></span>
     </div>
-    <div class="stat" title="Освоено фраз и упражнений">
-      <span class="stat__icon">✓</span>
-      <span class="stat__value" id="masteredValue">0</span>
+    <div class="topbar__stats">
+      <div class="voice-picker" title="Выбор голоса озвучки">
+        <span class="voice-picker__icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+          </svg>
+        </span>
+        <select id="voiceSelect" class="voice-picker__select" aria-label="Голос озвучки"></select>
+      </div>
+      <button type="button" class="icon-btn theme-toggle" id="btnThemeToggle" aria-label="Переключить тему"
+        title="Светлая / тёмная тема">
+        <svg class="theme-toggle__sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" />
+          <path
+            d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+        <svg class="theme-toggle__moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+      <div class="stat" title="Дней подряд">
+        <span class="stat__icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c1 4-2 6-2 10a4 4 0 0 0 8 0c0-3-2-5-2-8 2 2 4 5 4 9a8 8 0 1 1-16 0c0-4 3-7 8-11z" />
+          </svg>
+        </span>
+        <span class="stat__value" id="streakValue">0</span>
+      </div>
+      <div class="stat stat--sage" title="Освоено фраз и упражнений">
+        <span class="stat__icon" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </span>
+        <span class="stat__value" id="masteredValue">0</span>
+      </div>
     </div>
-  </div>
-</header>
+  </header>
 
-<main id="app">
+  <main id="app">
 
-  <!-- DASHBOARD VIEW -->
-  <section id="view-dashboard" class="view">
+    <!-- DASHBOARD VIEW -->
+    <section id="view-dashboard" class="view">
 
-    <div class="entry-card" id="entryCard">
-      <p class="entry-card__eyebrow">Фраза дня</p>
-      <div class="entry-card__head">
-        <h1 class="entry-headword" id="entryHeadword">—</h1>
-        <button class="play-btn" id="entryPlay" aria-label="Прослушать">
-          <svg viewBox="0 0 24 24" width="20" height="20"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+      <div class="entry-card sheen" id="entryCard">
+        <p class="entry-card__eyebrow">Фраза дня</p>
+        <div class="entry-card__head">
+          <h1 class="entry-headword" id="entryHeadword">—</h1>
+          <button class="play-btn" id="entryPlay" aria-label="Прослушать">
+            <svg viewBox="0 0 24 24" width="20" height="20">
+              <path d="M8 5v14l11-7z" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+        <p class="entry-ipa" id="entryIpa">[ ]</p>
+        <p class="entry-translation" id="entryTranslation">—</p>
+        <div class="waveform" id="entryWave" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <div class="mode-tabs" role="tablist">
+        <button class="mode-tab is-active" id="tabSpeaking" role="tab" aria-selected="true">Разговорная
+          практика</button>
+        <button class="mode-tab" id="tabGrammar" role="tab" aria-selected="false">Грамматика</button>
+        <button class="mode-tab" id="tabRules" role="tab" aria-selected="false">Правила</button>
+        <button class="mode-tab" id="tabReview" role="tab" aria-selected="false">Повторение</button>
+        <button class="mode-tab" id="tabReading" role="tab" aria-selected="false">Книги</button>
+        <button class="mode-tab" id="tabDictionary" role="tab" aria-selected="false">Словарь</button>
+      </div>
+
+      <div id="paneSpeaking" class="mode-pane">
+        <div class="dash-head">
+          <h2>Модули</h2>
+          <p class="dash-head__sub">Слушайте живую речь, повторяйте вслух, получайте разбор произношения — без жизней,
+            без сов, без давления.</p>
+        </div>
+        <div class="lesson-grid" id="lessonGrid"></div>
+      </div>
+
+      <div id="paneGrammar" class="mode-pane mode-pane--hidden">
+        <div class="dash-head">
+          <h2>Грамматические модули</h2>
+          <p class="dash-head__sub">Короткие упражнения на выбор, заполнение пропуска и сборку предложения — с разбором
+            после каждого ответа.</p>
+        </div>
+        <div class="lesson-grid" id="grammarGrid"></div>
+      </div>
+
+      <div id="paneRules" class="mode-pane mode-pane--hidden">
+        <div class="dash-head">
+          <h2>Справочник правил</h2>
+          <p class="dash-head__sub">Читайте правило, смотрите примеры и переходите сразу к тренировке по теме.</p>
+        </div>
+        <div class="rules-list" id="rulesList"></div>
+      </div>
+
+      <div id="paneReview" class="mode-pane mode-pane--hidden">
+        <div class="dash-head">
+          <h2>Повторение слов</h2>
+          <p class="dash-head__sub">Каждая отработанная фраза попадает сюда по системе интервального повторения — вы
+            видите её снова именно тогда, когда начинаете забывать.</p>
+        </div>
+        <div class="review-card sheen" id="reviewSummaryCard">
+          <div class="review-card__stat">
+            <span class="review-card__num" id="reviewDueCount">0</span>
+            <span class="review-card__label">к повторению сегодня</span>
+          </div>
+          <div class="review-card__stat">
+            <span class="review-card__num" id="reviewDeckSize">0</span>
+            <span class="review-card__label">всего в колоде</span>
+          </div>
+          <button class="ctrl-btn ctrl-btn--primary" id="btnStartReview">Начать повторение</button>
+        </div>
+        <p class="review-empty" id="reviewEmptyHint">Колода пока пуста — пройдите пару фраз в «Разговорной практике», и
+          они появятся здесь.</p>
+      </div>
+
+      <div id="paneReading" class="mode-pane mode-pane--hidden">
+        <div class="dash-head">
+          <h2>Библиотека</h2>
+          <p class="dash-head__sub">Читайте книги на английском с обложками и иллюстрациями, сохраняйте закладки,
+            слушайте озвучку предложений и нажимайте на любое незнакомое слово, чтобы сразу увидеть значение и добавить
+            его в повторение.</p>
+        </div>
+
+        <div class="reader-actions-bar">
+          <input type="file" id="bookFileInput"
+            accept=".txt,.epub,.pdf,.fb2,.zip,text/plain,application/epub+zip,application/pdf" hidden>
+          <button class="ctrl-btn ctrl-btn--listen" id="btnUploadBook">+ Загрузить книгу (EPUB / PDF / FB2 /
+            TXT)</button>
+          <button class="ctrl-btn ctrl-btn--ghost" id="btnTogglePasteBook">+ Вставить текст</button>
+        </div>
+        <p class="dict-loading reader-import-status reader-import-status--hidden" id="bookImportStatus"></p>
+
+        <form class="paste-book-panel paste-book-panel--hidden" id="pasteBookPanel">
+          <div class="paste-book-panel__row">
+            <input type="text" id="pasteBookTitle" placeholder="Название книги или статьи" required>
+            <input type="text" id="pasteBookAuthor" placeholder="Автор (необязательно)">
+          </div>
+          <textarea id="pasteBookText" rows="6" placeholder="Вставьте английский текст сюда…" required></textarea>
+          <div class="paste-book-panel__actions">
+            <button type="button" class="ctrl-btn ctrl-btn--ghost" id="btnCancelPasteBook">Отмена</button>
+            <button type="submit" class="ctrl-btn ctrl-btn--primary">Сохранить и читать</button>
+          </div>
+        </form>
+
+        <div class="lesson-grid" id="bookGrid"></div>
+
+        <div class="bookmarks-section bookmarks-section--hidden" id="libraryBookmarksSection">
+          <div class="dash-head bookmarks-section__head">
+            <h2>Закладки</h2>
+            <p class="dash-head__sub">Быстрый переход к сохранённым страницам в ваших книгах.</p>
+          </div>
+          <div class="bookmarks-list" id="libraryBookmarksList"></div>
+        </div>
+      </div>
+
+      <div id="paneDictionary" class="mode-pane mode-pane--hidden">
+        <div class="dash-head">
+          <h2>Словарь</h2>
+          <p class="dash-head__sub">Введите любое английское слово — настоящее произношение носителя, транскрипция,
+            значения и примеры, из открытых бесплатных источников (Free Dictionary API, Datamuse). Без ограничения по
+            количеству слов.</p>
+        </div>
+
+        <form class="dict-search" id="dictSearchForm">
+          <input type="text" id="dictInput" placeholder="например, thorough" autocomplete="off" spellcheck="false">
+          <button type="submit" class="ctrl-btn ctrl-btn--primary">Искать</button>
+        </form>
+
+        <div id="dictResults" class="dict-results">
+          <p class="dict-hint">Начните с любого слова — глагола, идиомы, термина из работы. Например: <button
+              class="dict-example" data-word="thorough">thorough</button>, <button class="dict-example"
+              data-word="procrastinate">procrastinate</button>, <button class="dict-example"
+              data-word="commute">commute</button>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- MODULE INTRO VIEW -->
+    <section id="view-intro" class="view view--hidden">
+      <div class="lesson-bar">
+        <button class="icon-btn" id="btnExitIntro" aria-label="Назад к модулям">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path
+              d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+              fill="currentColor" />
+          </svg>
         </button>
       </div>
-      <p class="entry-ipa" id="entryIpa">[ ]</p>
-      <p class="entry-translation" id="entryTranslation">—</p>
-      <div class="waveform" id="entryWave" aria-hidden="true">
-        <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-      </div>
-    </div>
+      <article class="intro-card sheen">
+        <p class="intro-card__eyebrow" id="introEyebrow">Модуль</p>
+        <h2 class="intro-card__title" id="introTitle">—</h2>
+        <ul class="rule-card__points" id="introPoints"></ul>
+        <div class="rule-card__examples" id="introExamples"></div>
+        <button class="ctrl-btn ctrl-btn--primary intro-card__start" id="btnIntroStart">Начать модуль</button>
+      </article>
+    </section>
 
-    <div class="mode-tabs" role="tablist">
-      <button class="mode-tab is-active" id="tabSpeaking" role="tab" aria-selected="true">Разговорная практика</button>
-      <button class="mode-tab" id="tabGrammar" role="tab" aria-selected="false">Грамматика</button>
-      <button class="mode-tab" id="tabRules" role="tab" aria-selected="false">Правила</button>
-      <button class="mode-tab" id="tabReview" role="tab" aria-selected="false">Повторение</button>
-      <button class="mode-tab" id="tabDictionary" role="tab" aria-selected="false">Словарь</button>
-    </div>
-
-    <div id="paneSpeaking" class="mode-pane">
-      <div class="dash-head">
-        <h2>Модули</h2>
-        <p class="dash-head__sub">Слушайте живую речь, повторяйте вслух, получайте разбор произношения — без жизней, без сов, без давления.</p>
-      </div>
-      <div class="lesson-grid" id="lessonGrid"></div>
-    </div>
-
-    <div id="paneGrammar" class="mode-pane mode-pane--hidden">
-      <div class="dash-head">
-        <h2>Грамматические модули</h2>
-        <p class="dash-head__sub">Короткие упражнения на выбор, заполнение пропуска и сборку предложения — с разбором после каждого ответа.</p>
-      </div>
-      <div class="lesson-grid" id="grammarGrid"></div>
-    </div>
-
-    <div id="paneRules" class="mode-pane mode-pane--hidden">
-      <div class="dash-head">
-        <h2>Справочник правил</h2>
-        <p class="dash-head__sub">Читайте правило, смотрите примеры и переходите сразу к тренировке по теме.</p>
-      </div>
-      <div class="rules-list" id="rulesList"></div>
-    </div>
-
-    <div id="paneReview" class="mode-pane mode-pane--hidden">
-      <div class="dash-head">
-        <h2>Повторение слов</h2>
-        <p class="dash-head__sub">Каждая отработанная фраза попадает сюда по системе интервального повторения — вы видите её снова именно тогда, когда начинаете забывать.</p>
-      </div>
-      <div class="review-card" id="reviewSummaryCard">
-        <div class="review-card__stat">
-          <span class="review-card__num" id="reviewDueCount">0</span>
-          <span class="review-card__label">к повторению сегодня</span>
+    <!-- LESSON VIEW -->
+    <section id="view-lesson" class="view view--hidden">
+      <div class="lesson-bar">
+        <button class="icon-btn" id="btnExit" aria-label="Выйти из урока">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path
+              d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+              fill="currentColor" />
+          </svg>
+        </button>
+        <div class="lesson-bar__progress">
+          <div class="lesson-bar__fill" id="lessonProgressFill"></div>
         </div>
-        <div class="review-card__stat">
-          <span class="review-card__num" id="reviewDeckSize">0</span>
-          <span class="review-card__label">всего в колоде</span>
+        <span class="lesson-bar__count" id="lessonCount">1 / 1</span>
+      </div>
+
+      <div class="card-stage">
+        <article class="phrase-card" id="phraseCard">
+          <p class="phrase-card__eyebrow" id="phraseTag">фраза</p>
+          <h2 class="phrase-card__text phrase-card__text--shimmer" id="phraseText">—</h2>
+          <p class="phrase-card__ipa" id="phraseIpa">[ ]</p>
+          <p class="phrase-card__translation" id="phraseTranslation">—</p>
+
+          <div class="waveform waveform--lg" id="phraseWave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="phrase-card__controls">
+            <button class="ctrl-btn ctrl-btn--listen" id="btnListen">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M8 5v14l11-7z" fill="currentColor" />
+              </svg>
+              Слушать
+            </button>
+            <button class="ctrl-btn ctrl-btn--slow" id="btnSlow">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M12 8v8M8 10v4M16 10v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                  fill="none" />
+              </svg>
+              Медленно
+            </button>
+            <button class="ctrl-btn ctrl-btn--speak" id="btnSpeak">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path
+                  d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12z"
+                  fill="currentColor" />
+              </svg>
+              Повторить вслух
+            </button>
+          </div>
+
+          <p class="mic-hint" id="micHint"></p>
+        </article>
+
+        <div class="feedback" id="feedback">
+          <div class="feedback__score">
+            <svg viewBox="0 0 44 44" class="feedback__ring">
+              <circle cx="22" cy="22" r="19" class="feedback__ring-bg" />
+              <circle cx="22" cy="22" r="19" class="feedback__ring-fg" id="feedbackRing" />
+            </svg>
+            <span class="feedback__score-num" id="feedbackScore">0%</span>
+          </div>
+          <div class="feedback__body">
+            <p class="feedback__heard-label">Распознано:</p>
+            <p class="feedback__heard" id="feedbackHeard">—</p>
+            <p class="feedback__note" id="feedbackNote"></p>
+          </div>
+          <div class="feedback__actions">
+            <button class="ctrl-btn ctrl-btn--ghost" id="btnRetry">Ещё раз</button>
+            <button class="ctrl-btn ctrl-btn--primary" id="btnNext">Дальше</button>
+          </div>
         </div>
-        <button class="ctrl-btn ctrl-btn--primary" id="btnStartReview">Начать повторение</button>
       </div>
-      <p class="review-empty" id="reviewEmptyHint">Колода пока пуста — пройдите пару фраз в «Разговорной практике», и они появятся здесь.</p>
-    </div>
+    </section>
 
-    <div id="paneDictionary" class="mode-pane mode-pane--hidden">
-      <div class="dash-head">
-        <h2>Словарь</h2>
-        <p class="dash-head__sub">Введите любое английское слово — настоящее произношение носителя, транскрипция, значения и примеры, из открытых бесплатных источников (Free Dictionary API, Datamuse). Без ограничения по количеству слов.</p>
+    <!-- GRAMMAR VIEW -->
+    <section id="view-grammar" class="view view--hidden">
+      <div class="lesson-bar">
+        <button class="icon-btn" id="btnExitGrammar" aria-label="Выйти из упражнения">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path
+              d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+              fill="currentColor" />
+          </svg>
+        </button>
+        <div class="lesson-bar__progress">
+          <div class="lesson-bar__fill" id="grammarProgressFill"></div>
+        </div>
+        <span class="lesson-bar__count" id="grammarCount">1 / 1</span>
       </div>
 
-      <form class="dict-search" id="dictSearchForm">
-        <input type="text" id="dictInput" placeholder="например, thorough" autocomplete="off" spellcheck="false">
-        <button type="submit" class="ctrl-btn ctrl-btn--primary">Искать</button>
-      </form>
+      <div class="card-stage">
+        <article class="phrase-card" id="grammarCard">
+          <p class="phrase-card__eyebrow" id="grammarTag">упражнение</p>
+          <h2 class="phrase-card__text" id="grammarPrompt">—</h2>
+          <div id="grammarBody"></div>
+        </article>
 
-      <div id="dictResults" class="dict-results">
-        <p class="dict-hint">Начните с любого слова — глагола, идиомы, термина из работы. Например: <button class="dict-example" data-word="thorough">thorough</button>, <button class="dict-example" data-word="procrastinate">procrastinate</button>, <button class="dict-example" data-word="commute">commute</button>.</p>
+        <div class="feedback" id="grammarFeedback">
+          <div class="feedback__score">
+            <svg viewBox="0 0 44 44" class="feedback__ring">
+              <circle cx="22" cy="22" r="19" class="feedback__ring-bg" />
+              <circle cx="22" cy="22" r="19" class="feedback__ring-fg" id="grammarRing" />
+            </svg>
+            <span class="feedback__score-num" id="grammarResultIcon">—</span>
+          </div>
+          <div class="feedback__body">
+            <p class="feedback__heard-label" id="grammarResultLabel">—</p>
+            <p class="feedback__heard" id="grammarCorrectAnswer">—</p>
+            <p class="feedback__note" id="grammarExplain"></p>
+          </div>
+          <div class="feedback__actions">
+            <button class="ctrl-btn ctrl-btn--primary" id="btnGrammarNext">Дальше</button>
+          </div>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- MODULE INTRO VIEW -->
-  <section id="view-intro" class="view view--hidden">
-    <div class="lesson-bar">
-      <button class="icon-btn" id="btnExitIntro" aria-label="Назад к модулям">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z" fill="currentColor"/></svg>
-      </button>
-    </div>
-    <article class="intro-card">
-      <p class="intro-card__eyebrow" id="introEyebrow">Модуль</p>
-      <h2 class="intro-card__title" id="introTitle">—</h2>
-      <ul class="rule-card__points" id="introPoints"></ul>
-      <div class="rule-card__examples" id="introExamples"></div>
-      <button class="ctrl-btn ctrl-btn--primary intro-card__start" id="btnIntroStart">Начать модуль</button>
-    </article>
-  </section>
-
-  <!-- LESSON VIEW -->
-  <section id="view-lesson" class="view view--hidden">
-    <div class="lesson-bar">
-      <button class="icon-btn" id="btnExit" aria-label="Выйти из урока">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z" fill="currentColor"/></svg>
-      </button>
-      <div class="lesson-bar__progress">
-        <div class="lesson-bar__fill" id="lessonProgressFill"></div>
+    <!-- REVIEW VIEW -->
+    <section id="view-review" class="view view--hidden">
+      <div class="lesson-bar">
+        <button class="icon-btn" id="btnExitReview" aria-label="Выйти из повторения">
+          <svg viewBox="0 0 24 24" width="18" height="18">
+            <path
+              d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+              fill="currentColor" />
+          </svg>
+        </button>
+        <div class="lesson-bar__progress">
+          <div class="lesson-bar__fill" id="reviewProgressFill"></div>
+        </div>
+        <span class="lesson-bar__count" id="reviewCount">1 / 1</span>
       </div>
-      <span class="lesson-bar__count" id="lessonCount">1 / 1</span>
-    </div>
 
-    <div class="card-stage">
-      <article class="phrase-card" id="phraseCard">
-        <p class="phrase-card__eyebrow" id="phraseTag">фраза</p>
-        <h2 class="phrase-card__text" id="phraseText">—</h2>
-        <p class="phrase-card__ipa" id="phraseIpa">[ ]</p>
-        <p class="phrase-card__translation" id="phraseTranslation">—</p>
+      <div class="card-stage">
+        <article class="phrase-card" id="reviewCard">
+          <p class="phrase-card__eyebrow">вспомните перевод</p>
+          <h2 class="phrase-card__text phrase-card__text--shimmer" id="reviewText">—</h2>
+          <p class="phrase-card__ipa review-hidden" id="reviewIpa">[ ]</p>
+          <p class="phrase-card__translation review-hidden" id="reviewTranslation">—</p>
 
-        <div class="waveform waveform--lg" id="phraseWave" aria-hidden="true">
+          <div class="waveform waveform--lg" id="reviewWave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+
+          <div class="phrase-card__controls">
+            <button class="ctrl-btn ctrl-btn--listen" id="btnReviewListen">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M8 5v14l11-7z" fill="currentColor" />
+              </svg>
+              Слушать
+            </button>
+            <button class="ctrl-btn ctrl-btn--primary" id="btnReviewReveal">Показать перевод</button>
+          </div>
+
+          <div class="review-rating" id="reviewRating">
+            <button class="rate-btn rate-btn--forgot" id="btnRateForgot">Забыл</button>
+            <button class="rate-btn rate-btn--good" id="btnRateGood">Помню</button>
+            <button class="rate-btn rate-btn--easy" id="btnRateEasy">Легко</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- READER VIEW -->
+    <section id="view-reader" class="view view--hidden">
+      <div class="reader-shell">
+        <div class="lesson-bar">
+          <button class="icon-btn" id="btnExitReader" aria-label="Назад к библиотеке">
+            <svg viewBox="0 0 24 24" width="18" height="18">
+              <path
+                d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+                fill="currentColor" />
+            </svg>
+          </button>
+          <div class="lesson-bar__progress">
+            <div class="lesson-bar__fill" id="readerProgressFill"></div>
+          </div>
+          <span class="lesson-bar__count" id="readerPageCount">1 / 1</span>
+        </div>
+
+        <div class="reader-toolbar">
+          <div class="reader-toolbar__book">
+            <button type="button" class="reader-cover-thumb reader-cover-thumb--hidden" id="btnReaderCover"
+              aria-label="Показать обложку" title="Открыть обложку">
+              <img id="readerCoverImg" src="" alt="">
+            </button>
+            <div>
+              <h2 class="reader-toolbar__title" id="readerTitle">—</h2>
+              <p class="reader-toolbar__author" id="readerAuthor">—</p>
+            </div>
+          </div>
+          <div class="reader-toolbar__controls">
+            <button class="icon-btn" id="btnReaderFontDown" aria-label="Уменьшить шрифт"
+              title="Уменьшить шрифт">A−</button>
+            <button class="icon-btn" id="btnReaderFontUp" aria-label="Увеличить шрифт"
+              title="Увеличить шрифт">A+</button>
+            <button class="icon-btn" id="btnReaderFontFamily" aria-label="Переключить шрифт"
+              title="Шрифт: с засечками / без">Aa</button>
+            <button class="icon-btn" id="btnReaderTheme" aria-label="Оттенок страницы"
+              title="Тёплый оттенок страницы">◐</button>
+            <button class="ctrl-btn ctrl-btn--slow" id="btnReaderSpeed" title="Скорость чтения">1.0×</button>
+            <button class="ctrl-btn ctrl-btn--bookmark" id="btnReaderBookmark"
+              aria-label="Добавить страницу в закладки">
+              <svg viewBox="0 0 24 24" width="17" height="17">
+                <path d="M6 3h12a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1z" fill="none" stroke="currentColor"
+                  stroke-width="1.8" stroke-linejoin="round" />
+              </svg>
+              <span>В закладки</span>
+            </button>
+            <button class="ctrl-btn ctrl-btn--ghost" id="btnReaderBookmarksList">
+              Закладки (<span id="readerBookmarksCount">0</span>)
+            </button>
+            <button class="ctrl-btn ctrl-btn--listen" id="btnReaderSpeak">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path d="M8 5v14l11-7z" fill="currentColor" />
+              </svg>
+              Читать вслух
+            </button>
+          </div>
+        </div>
+
+        <div class="reader-bookmarks reader-bookmarks--hidden" id="readerBookmarksPanel">
+          <div class="reader-bookmarks__head">
+            <p class="reader-bookmarks__title">Закладки в этой книге</p>
+            <button class="icon-btn" id="btnCloseBookmarksPanel" aria-label="Закрыть список закладок">
+              <svg viewBox="0 0 24 24" width="16" height="16">
+                <path
+                  d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+                  fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <div class="bookmarks-list" id="readerBookmarksItems"></div>
+        </div>
+
+        <div class="waveform waveform--lg reader-wave" id="readerWave" aria-hidden="true">
           <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
         </div>
 
-        <div class="phrase-card__controls">
-          <button class="ctrl-btn ctrl-btn--listen" id="btnListen">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-            Слушать
+        <div class="reader-stage" id="readerStage">
+          <button type="button" class="reader-edge reader-edge--prev" id="btnReaderEdgePrev"
+            aria-label="Предыдущая страница" title="Предыдущая страница (клик курсором)">
+            <span class="reader-edge__arrow" aria-hidden="true">‹</span>
           </button>
-          <button class="ctrl-btn ctrl-btn--slow" id="btnSlow">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 8v8M8 10v4M16 10v4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
-            Медленно
-          </button>
-          <button class="ctrl-btn ctrl-btn--speak" id="btnSpeak">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.93V21h2v-2.07A7 7 0 0 0 19 12z" fill="currentColor"/></svg>
-            Повторить вслух
+          <article class="reader-page" id="readerPage"></article>
+          <button type="button" class="reader-edge reader-edge--next" id="btnReaderEdgeNext"
+            aria-label="Следующая страница" title="Следующая страница (клик курсором)">
+            <span class="reader-edge__arrow" aria-hidden="true">›</span>
           </button>
         </div>
 
-        <p class="mic-hint" id="micHint"></p>
-      </article>
+        <aside class="reader-lookup reader-lookup--hidden" id="readerLookup" aria-live="polite">
+          <button class="icon-btn reader-lookup__close" id="btnCloseLookup" aria-label="Закрыть словарь">
+            <svg viewBox="0 0 24 24" width="16" height="16">
+              <path
+                d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+                fill="currentColor" />
+            </svg>
+          </button>
+          <div id="readerLookupContent"></div>
+        </aside>
 
-      <div class="feedback" id="feedback">
-        <div class="feedback__score">
-          <svg viewBox="0 0 44 44" class="feedback__ring">
-            <circle cx="22" cy="22" r="19" class="feedback__ring-bg"/>
-            <circle cx="22" cy="22" r="19" class="feedback__ring-fg" id="feedbackRing"/>
-          </svg>
-          <span class="feedback__score-num" id="feedbackScore">0%</span>
-        </div>
-        <div class="feedback__body">
-          <p class="feedback__heard-label">Распознано:</p>
-          <p class="feedback__heard" id="feedbackHeard">—</p>
-          <p class="feedback__note" id="feedbackNote"></p>
-        </div>
-        <div class="feedback__actions">
-          <button class="ctrl-btn ctrl-btn--ghost" id="btnRetry">Ещё раз</button>
-          <button class="ctrl-btn ctrl-btn--primary" id="btnNext">Дальше</button>
+        <div class="reader-nav">
+          <button class="ctrl-btn ctrl-btn--ghost" id="btnReaderPrev">← Назад</button>
+          <span class="reader-nav__page" id="readerNavPage">Страница 1 из 1</span>
+          <button class="ctrl-btn ctrl-btn--primary" id="btnReaderNext">Дальше →</button>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- GRAMMAR VIEW -->
-  <section id="view-grammar" class="view view--hidden">
-    <div class="lesson-bar">
-      <button class="icon-btn" id="btnExitGrammar" aria-label="Выйти из упражнения">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z" fill="currentColor"/></svg>
+    <!-- IMAGE LIGHTBOX -->
+    <div class="reader-lightbox reader-lightbox--hidden" id="readerLightbox" role="dialog" aria-modal="true"
+      aria-label="Просмотр иллюстрации">
+      <button class="icon-btn reader-lightbox__close" id="btnCloseLightbox" aria-label="Закрыть изображение">
+        <svg viewBox="0 0 24 24" width="18" height="18">
+          <path
+            d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z"
+            fill="currentColor" />
+        </svg>
       </button>
-      <div class="lesson-bar__progress">
-        <div class="lesson-bar__fill" id="grammarProgressFill"></div>
+      <figure class="reader-lightbox__figure">
+        <img id="readerLightboxImg" src="" alt="">
+        <figcaption id="readerLightboxCaption"></figcaption>
+      </figure>
+    </div>
+
+    <!-- COMPLETE VIEW -->
+    <section id="view-complete" class="view view--hidden">
+      <div class="complete-card sheen">
+        <p class="complete-card__eyebrow" id="completeEyebrow">Модуль пройден</p>
+        <h2 class="complete-card__title" id="completeTitle">—</h2>
+        <div class="complete-card__stats">
+          <div><span id="completeAvg">0%</span><small>средняя точность</small></div>
+          <div><span id="completeCount">0</span><small>отработано</small></div>
+        </div>
+        <p class="complete-card__note" id="completeNote"></p>
+        <button class="ctrl-btn ctrl-btn--primary" id="btnBackToDash">К модулям</button>
       </div>
-      <span class="lesson-bar__count" id="grammarCount">1 / 1</span>
-    </div>
+    </section>
 
-    <div class="card-stage">
-      <article class="phrase-card" id="grammarCard">
-        <p class="phrase-card__eyebrow" id="grammarTag">упражнение</p>
-        <h2 class="phrase-card__text" id="grammarPrompt">—</h2>
-        <div id="grammarBody"></div>
-      </article>
+  </main>
 
-      <div class="feedback" id="grammarFeedback">
-        <div class="feedback__score">
-          <svg viewBox="0 0 44 44" class="feedback__ring">
-            <circle cx="22" cy="22" r="19" class="feedback__ring-bg"/>
-            <circle cx="22" cy="22" r="19" class="feedback__ring-fg" id="grammarRing"/>
-          </svg>
-          <span class="feedback__score-num" id="grammarResultIcon">—</span>
-        </div>
-        <div class="feedback__body">
-          <p class="feedback__heard-label" id="grammarResultLabel">—</p>
-          <p class="feedback__heard" id="grammarCorrectAnswer">—</p>
-          <p class="feedback__note" id="grammarExplain"></p>
-        </div>
-        <div class="feedback__actions">
-          <button class="ctrl-btn ctrl-btn--primary" id="btnGrammarNext">Дальше</button>
-        </div>
-      </div>
-    </div>
-  </section>
+  <div class="toast" id="toast"></div>
 
-  <!-- REVIEW VIEW -->
-  <section id="view-review" class="view view--hidden">
-    <div class="lesson-bar">
-      <button class="icon-btn" id="btnExitReview" aria-label="Выйти из повторения">
-        <svg viewBox="0 0 24 24" width="18" height="18"><path d="M18.3 5.71 12 12l6.3 6.29-1.41 1.42L10.59 13.4 4.3 19.7 2.89 18.3 9.17 12 2.89 5.71 4.3 4.3l6.29 6.29L16.89 4.3z" fill="currentColor"/></svg>
-      </button>
-      <div class="lesson-bar__progress">
-        <div class="lesson-bar__fill" id="reviewProgressFill"></div>
-      </div>
-      <span class="lesson-bar__count" id="reviewCount">1 / 1</span>
-    </div>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script src="lessons.js"></script>
+  <script src="app.js"></script>
 
-    <div class="card-stage">
-      <article class="phrase-card" id="reviewCard">
-        <p class="phrase-card__eyebrow">вспомните перевод</p>
-        <h2 class="phrase-card__text" id="reviewText">—</h2>
-        <p class="phrase-card__ipa review-hidden" id="reviewIpa">[ ]</p>
-        <p class="phrase-card__translation review-hidden" id="reviewTranslation">—</p>
+  <!-- Pure visual motion enhancements (zero impact on app logic) -->
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-        <div class="waveform waveform--lg" id="reviewWave" aria-hidden="true">
-          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-        </div>
+      // 1. Ambient floating sage & amber dust motes
+      const dust = document.getElementById('dust-canvas');
+      if (dust) {
+        const ctx = dust.getContext('2d');
+        let w, h;
+        const resize = () => { w = dust.width = window.innerWidth; h = dust.height = window.innerHeight; };
+        window.addEventListener('resize', resize);
+        resize();
 
-        <div class="phrase-card__controls">
-          <button class="ctrl-btn ctrl-btn--listen" id="btnReviewListen">
-            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
-            Слушать
-          </button>
-          <button class="ctrl-btn ctrl-btn--primary" id="btnReviewReveal">Показать перевод</button>
-        </div>
+        const specks = Array.from({ length: 28 }, (_, i) => ({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: Math.random() * 1.6 + 0.5,
+          vx: (Math.random() - 0.5) * 0.2,
+          vy: -Math.random() * 0.24 - 0.05,
+          idx: i,
+          a: Math.random() * 0.4 + 0.12
+        }));
 
-        <div class="review-rating" id="reviewRating">
-          <button class="rate-btn rate-btn--forgot" id="btnRateForgot">Забыл</button>
-          <button class="rate-btn rate-btn--good" id="btnRateGood">Помню</button>
-          <button class="rate-btn rate-btn--easy" id="btnRateEasy">Легко</button>
-        </div>
-      </article>
-    </div>
-  </section>
+        (function loop() {
+          const isLight = document.documentElement.dataset.theme === 'light';
+          ctx.clearRect(0, 0, w, h);
+          for (const s of specks) {
+            s.x += s.vx; s.y += s.vy;
+            if (s.y < -10) { s.y = h + 10; s.x = Math.random() * w; }
+            if (s.x < -10) s.x = w + 10;
+            if (s.x > w + 10) s.x = -10;
+            const rgb = isLight
+              ? (s.idx % 2 === 0 ? '74, 115, 71' : '184, 108, 34')
+              : (s.idx % 2 === 0 ? '134, 169, 131' : '224, 159, 90');
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${rgb}, ${isLight ? s.a * 0.7 : s.a})`;
+            ctx.fill();
+          }
+          requestAnimationFrame(loop);
+        })();
+      }
 
-  <!-- COMPLETE VIEW -->
-  <section id="view-complete" class="view view--hidden">
-    <div class="complete-card">
-      <p class="complete-card__eyebrow" id="completeEyebrow">Модуль пройден</p>
-      <h2 class="complete-card__title" id="completeTitle">—</h2>
-      <div class="complete-card__stats">
-        <div><span id="completeAvg">0%</span><small>средняя точность</small></div>
-        <div><span id="completeCount">0</span><small>отработано</small></div>
-      </div>
-      <p class="complete-card__note" id="completeNote"></p>
-      <button class="ctrl-btn ctrl-btn--primary" id="btnBackToDash">К модулям</button>
-    </div>
-  </section>
+      // 2. Subtle 3D tilt on active stage cards
+      document.querySelectorAll('.phrase-card').forEach(card => {
+        card.addEventListener('mousemove', e => {
+          const r = card.getBoundingClientRect();
+          const x = (e.clientX - r.left) / r.width - 0.5;
+          const y = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transform = `perspective(1200px) rotateY(${x * 3.5}deg) rotateX(${-y * 3.5}deg)`;
+        });
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = '';
+        });
+      });
 
-</main>
+      // 3. Staggered reveal delays for dynamically rendered module tiles
+      const staggerGrid = (gridId) => {
+        const el = document.getElementById(gridId);
+        if (!el) return;
+        const apply = () => {
+          [...el.children].forEach((child, i) => {
+            child.style.animationDelay = `${Math.min(i * 35, 350)}ms`;
+          });
+        };
+        apply();
+        new MutationObserver(apply).observe(el, { childList: true });
+      };
+      staggerGrid('lessonGrid');
+      staggerGrid('grammarGrid');
+      staggerGrid('rulesList');
+      staggerGrid('bookGrid');
 
-<div class="toast" id="toast"></div>
+      // 4. Sage & amber leaf celebration when reaching 100% completion view
+      const completeView = document.getElementById('view-complete');
+      const celebrateCanvas = document.getElementById('celebrate-canvas');
+      if (completeView && celebrateCanvas) {
+        const burst = () => {
+          const ctx = celebrateCanvas.getContext('2d');
+          celebrateCanvas.width = window.innerWidth;
+          celebrateCanvas.height = window.innerHeight;
+          const isLight = document.documentElement.dataset.theme === 'light';
+          const palette = isLight
+            ? ['#4a7347', '#b86c22', '#1b1e24', '#6d9969']
+            : ['#86a983', '#e09f5a', '#eceae4', '#a3c4a0'];
+          const leaves = Array.from({ length: 55 }, () => ({
+            x: celebrateCanvas.width / 2 + (Math.random() - 0.5) * 220,
+            y: celebrateCanvas.height * 0.4,
+            vx: (Math.random() - 0.5) * 11,
+            vy: Math.random() * -12 - 2,
+            w: Math.random() * 7 + 4,
+            h: Math.random() * 4 + 3,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            rot: Math.random() * 360,
+            vRot: (Math.random() - 0.5) * 10
+          }));
+          let f = 0;
+          (function anim() {
+            ctx.clearRect(0, 0, celebrateCanvas.width, celebrateCanvas.height);
+            leaves.forEach(p => {
+              p.x += p.vx; p.y += p.vy; p.vy += 0.3; p.rot += p.vRot;
+              ctx.save();
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot * Math.PI / 180);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            });
+            if (++f < 95) requestAnimationFrame(anim);
+            else ctx.clearRect(0, 0, celebrateCanvas.width, celebrateCanvas.height);
+          })();
+        };
 
-<script src="lessons.js"></script>
-<script src="app.js"></script>
+        new MutationObserver(() => {
+          if (!completeView.classList.contains('view--hidden')) {
+            const eyebrow = document.getElementById('completeEyebrow');
+            if (eyebrow && eyebrow.textContent.includes('100%')) burst();
+          }
+        }).observe(completeView, { attributes: true, attributeFilter: ['class'] });
+      }
+    })();
+  </script>
 </body>
+
 </html>
